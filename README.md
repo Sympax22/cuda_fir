@@ -4,6 +4,33 @@ Interview training project — implementing a FIR filter in CUDA, starting from 
 CPU reference and progressively optimizing toward a GPU implementation with shared
 memory and eventually cuFFT.
 
+## Dependencies
+
+| Tool / Library | Version used |
+|----------------|--------------|
+| CUDA Toolkit   | 12.0         |
+| gcc            | 13.3.0       |
+| g++            | 13.3.0       |
+| libgtest-dev   | 1.14.0       |
+
+Install on Ubuntu/Debian:
+
+```bash
+sudo apt install gcc g++ libgtest-dev
+```
+
+CUDA Toolkit: https://developer.nvidia.com/cuda-downloads
+
+After installing libgtest-dev, build the libraries manually:
+
+```bash
+cd /usr/src/googletest
+sudo cmake -DBUILD_SHARED_LIBS=ON .
+sudo make
+sudo make install
+sudo ldconfig
+```
+
 ## Project structure
 
 ```
@@ -22,8 +49,6 @@ cuda_fir/
 ```
 
 ## Build
-
-Requires: nvcc, gcc, g++, libgtest-dev
 
 ```bash
 make        # builds the main binary
