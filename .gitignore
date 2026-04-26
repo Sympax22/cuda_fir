@@ -7,3 +7,5 @@
 *.o
 find_max_n
 cuda_fir
+build/
+logs/
