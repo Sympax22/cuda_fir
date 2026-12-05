@@ -1,5 +1,24 @@
 {
     "[makefile]": {
         "editor.insertSpaces": false
-    }
+    },
+    "cSpell.words": [
+        "cstddef",
+        "cubin",
+        "cuda",
+        "DBUILD",
+        "fatbin",
+        "GPUCC",
+        "GPUCCFLAGS",
+        "hipcc",
+        "ldconfig",
+        "lgtest",
+        "libgtest",
+        "nvcc",
+        "pacman",
+        "pthread",
+        "rocm",
+        "Wextra",
+        "Wpedantic"
+    ]
 }

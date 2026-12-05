@@ -8,10 +8,10 @@ void fir_cpu(const float* x,
 {
     for(std::size_t n = 0; n < N; n++)
     {
-        float acc = 0.0f;
+        float acc {0.0f};
         for(std::size_t m = 0; m < M && m <= n; m++)
         {
-            acc += (h[m] * x[n-m]);
+            acc += (h[m] * x[n - m]);
         }
         y[n] = acc;
     }

@@ -33,12 +33,12 @@ sudo make install
 sudo ldconfig
 ```
 
-CUDA Toolkit: https://developer.nvidia.com/cuda/toolkit
-ROCm Toolkit: https://rocm.docs.amd.com/en/latest/index.html
+CUDA Toolkit: <https://developer.nvidia.com/cuda/toolkit>
+ROCm Toolkit: <https://rocm.docs.amd.com/en/latest/index.html>
 
 ## Project structure
 
-```
+```Markdown
 cuda_fir/
 ├── include/
 │   ├── fir.hpp           # Function declarations
@@ -87,7 +87,7 @@ The CPU implementation is validated with Google Test:
 make test
 ```
 
-```
+```bash
 [==========] Running 4 tests from 1 test suite.
 [ RUN      ] fir_cpu.ImpulseResponse
 [ RUN      ] fir_cpu.AllOnes
