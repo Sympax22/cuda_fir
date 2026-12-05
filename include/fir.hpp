@@ -1,3 +1,5 @@
+#pragma once
+
 #include <cstddef>
 
 /**
@@ -12,20 +14,8 @@
  * @param[in]  M  Number of filter taps
  * @param[out] y  Output signal, length N
  */
-void fir_cpu(const float* x, 
-             const size_t N,
-             const float* h, 
-             const size_t M,
-             float* y)
-{
-    for(size_t n = 0; n < N; n++)
-    {
-        y[n] = 0.0f;
-        for(size_t m = 0; m < M && m <= n; m++)
-        {
-            y[n] += (h[m] * x[n-m]);
-        }
-    }
-
-    return;
-}
+void fir_cpu(const float* x,
+             std::size_t N,
+             const float* h,
+             std::size_t M,
+             float* y);

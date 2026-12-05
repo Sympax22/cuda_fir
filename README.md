@@ -1,27 +1,29 @@
 # cuda_fir
 
-Interview training project — implementing a FIR filter in CUDA, starting from a
-CPU reference and progressively optimizing toward a GPU implementation with shared
-memory and eventually cuFFT.
+Interview training project — implementing a FIR filter in CUDA or ROCm, starting from a CPU reference and progressively optimizing toward a GPU implementation with shared memory and eventually cuFFT or hipFFT.
 
 ## Dependencies
 
 | Tool / Library | Version used |
 |----------------|--------------|
 | CUDA Toolkit   | 12.0         |
-| gcc            | 13.3.0       |
+| ROCm           | 10.2.0       |
 | g++            | 13.3.0       |
-| libgtest-dev   | 1.14.0       |
+| GoogleTest     | 1.14.0       |
 
-Install on Ubuntu/Debian:
+Only one GPU toolkit is needed: CUDA for NVIDIA GPUs, ROCm for AMD GPUs.
+
+Install the CPU-side dependencies:
 
 ```bash
-sudo apt install gcc g++ libgtest-dev
+# Ubuntu/Debian
+sudo apt install g++ libgtest-dev
+
+# Arch
+sudo pacman -S gcc gtest
 ```
 
-CUDA Toolkit: https://developer.nvidia.com/cuda-downloads
-
-After installing libgtest-dev, build the libraries manually:
+On older Ubuntu/Debian releases, `libgtest-dev` ships only the sources. Build the libraries once with:
 
 ```bash
 cd /usr/src/googletest
@@ -31,39 +33,51 @@ sudo make install
 sudo ldconfig
 ```
 
+CUDA Toolkit: https://developer.nvidia.com/cuda/toolkit
+ROCm Toolkit: https://rocm.docs.amd.com/en/latest/index.html
+
 ## Project structure
 
 ```
 cuda_fir/
 ├── include/
-│   └── fir.h           # Function declarations
+│   ├── fir.hpp           # Function declarations
+│   └── gpu.hpp           # CUDA/HIP compatibility header
 ├── src/
-│   ├── fir_cpu.c       # CPU reference implementation (complete)
-│   ├── fir_naive.cu    # Naive GPU kernel (in progress)
-│   ├── fir_shared.cu   # Shared memory GPU kernel (planned)
-│   └── main.cu         # Entry point (planned)
+│   ├── fir_cpu.cpp       # CPU reference implementation (complete)
+│   ├── fir_naive.cu      # Naive GPU kernel (planned)
+│   ├── fir_shared.cu     # Shared memory GPU kernel (planned)
+│   └── main.cu           # Entry point (planned)
 ├── tests/
 │   └── test_fir_cpu.cpp  # Google Test suite for CPU implementation
-├── logs/
 └── Makefile
 ```
 
 ## Build
 
 ```bash
-make        # builds the main binary
+make        # builds the CPU reference and the test suite
 make test   # builds and runs the test suite
+make app    # builds the GPU program (backend auto-detected)
+make info   # shows the detected backend and GPU architecture
 make clean  # removes build artifacts
+```
+
+The GPU backend is detected from the installed compiler (`hipcc` for ROCm, `nvcc` for CUDA). Override it if needed:
+
+```bash
+make app BACKEND=cuda GPU_ARCH=sm_86
+make app BACKEND=rocm GPU_ARCH=gfx1100
 ```
 
 ## Implementation plan
 
-| Stage | Implementation       | Status      |
-|-------|----------------------|-------------|
-| 1     | CPU direct O(N·M)    | ✅ Complete  |
-| 2     | GPU naive kernel     | 🔲 Planned  |
-| 3     | GPU shared memory    | 🔲 Planned  |
-| 4     | cuFFT O(N log N)     | 🔲 Planned  |
+| Stage | Implementation            | Status      |
+|-------|---------------------------|-------------|
+| 1     | CPU direct O(N·M)         | ✅ Complete |
+| 2     | GPU naive kernel          | 🔲 Planned  |
+| 3     | GPU shared memory         | 🔲 Planned  |
+| 4     | cuFFT / hipFFT O(N log N) | 🔲 Planned  |
 
 ## Testing
 

@@ -1,57 +1,106 @@
 # =======================================
-# INITIALIZATION
+# BACKEND SELECTION
 # =======================================
-NVCC = nvcc
-CC   = gcc
-CXX  = g++
+# BACKEND is auto-detected from the installed GPU compiler (hipcc first,
+# then nvcc). Override on the command line, e.g.:
+#   make app BACKEND=cuda GPU_ARCH=sm_86
+ifeq ($(origin BACKEND), undefined)
+    ifneq ($(shell command -v hipcc 2>/dev/null),)
+        BACKEND := rocm
+    else ifneq ($(shell command -v nvcc 2>/dev/null),)
+        BACKEND := cuda
+    endif
+endif
 
-NVCC_FLAGS  = -arch=sm_50 -O2
-CC_FLAGS    = -O2 -Wall
-CXX_FLAGS   = -O2 -Wall
-GTEST_FLAGS = -lgtest -lgtest_main -lpthread
-GTEST_FLAGS = -lgtest -lgtest_main -lpthread
-
-SRC_DIR   = src
-INC_DIR   = include
-BUILD_DIR = build
-TEST_DIR  = tests
-
-TARGET      = cuda_fir
-TEST_TARGET = $(BUILD_DIR)/test_fir_cpu
-
-CUDA_SRCS = $(SRC_DIR)/main.cu \
-	    $(SRC_DIR)/fir_naive.cu \
-	    $(SRC_DIR)/fir_shared.cu
-
-C_SRCS    = $(SRC_DIR)/fir_cpu.c
-TEST_SRCS = $(TEST_DIR)/test_fir_cpu.cpp $(SRC_DIR)/fir_cpu.c
-
-CUDA_OBJS = $(CUDA_SRCS:$(SRC_DIR)/%.cu=$(BUILD_DIR)/%.o)
-C_OBJS    = $(C_SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
-ALL_OBJS  = $(CUDA_OBJS) $(C_OBJS)
+ifeq ($(BACKEND),rocm)
+    GPUCC     := hipcc
+    GPU_ARCH  ?= gfx1101
+    GPU_FLAGS := -x hip --offload-arch=$(GPU_ARCH) -DUSE_HIP
+else ifeq ($(BACKEND),cuda)
+    GPUCC     := nvcc
+    GPU_ARCH  ?= sm_50
+    GPU_FLAGS := -arch=$(GPU_ARCH) -DUSE_CUDA
+else ifneq ($(BACKEND),)
+    $(error Unknown BACKEND '$(BACKEND)'. Use rocm or cuda)
+endif
 
 # =======================================
-# EXECUTION
+# TOOLS AND FLAGS
 # =======================================
-all: $(BUILD_DIR) $(TARGET)
+CXX        := g++
+CXXFLAGS   := -std=c++20 -O2 -Wall -Wextra
+GPUCCFLAGS := -std=c++20 -O2
+GTEST_LIBS := -lgtest -lgtest_main -pthread
 
-$(TARGET): $(ALL_OBJS)
-	$(NVCC) $(NVCC_FLAGS) -o $@ $^
+# =======================================
+# PATHS
+# =======================================
+SRC_DIR   := src
+INC_DIR   := include
+TEST_DIR  := tests
+BUILD_DIR := build
+CPU_BUILD := $(BUILD_DIR)/cpu
+GPU_BUILD := $(BUILD_DIR)/$(BACKEND)
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cu | $(BUILD_DIR)
-	$(NVCC) $(NVCC_FLAGS) -I$(INC_DIR) -c $< -o $@
+CPPFLAGS  := -I$(INC_DIR)
 
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
-	$(CC) $(CC_FLAGS) -I$(INC_DIR) -c $< -o $@
+TARGET      := cuda_fir
+TEST_TARGET := $(CPU_BUILD)/test_fir_cpu
 
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
+CPU_SRCS  := $(SRC_DIR)/fir_cpu.cpp
+GPU_SRCS  := $(SRC_DIR)/main.cu \
+             $(SRC_DIR)/fir_naive.cu \
+             $(SRC_DIR)/fir_shared.cu
+TEST_SRCS := $(TEST_DIR)/test_fir_cpu.cpp
 
-test: $(BUILD_DIR) $(TEST_TARGET)
+CPU_OBJS  := $(CPU_SRCS:$(SRC_DIR)/%.cpp=$(CPU_BUILD)/%.o)
+GPU_OBJS  := $(GPU_SRCS:$(SRC_DIR)/%.cu=$(GPU_BUILD)/%.o)
+TEST_OBJS := $(TEST_SRCS:$(TEST_DIR)/%.cpp=$(CPU_BUILD)/%.o)
+
+# =======================================
+# TARGETS
+# =======================================
+# Default: CPU reference + tests. The GPU program is built with `make app`
+# (it needs a main() in src/main.cu first).
+all: $(TEST_TARGET)
+
+test: $(TEST_TARGET)
 	./$(TEST_TARGET)
 
-$(TEST_TARGET): $(TEST_SRCS) | $(BUILD_DIR)
-	$(CXX) $(CXX_FLAGS) -I$(INC_DIR) $^ -o $@ $(GTEST_FLAGS)
+app: check-backend $(TARGET)
+
+info:
+	@echo "Backend:  $(if $(BACKEND),$(BACKEND),none found)"
+	@echo "Compiler: $(GPUCC)"
+	@echo "GPU arch: $(GPU_ARCH)"
+
+check-backend:
+ifeq ($(BACKEND),)
+	$(error No GPU compiler found (hipcc or nvcc). Install ROCm or CUDA, or set BACKEND=rocm|cuda)
+endif
+
+# ---- link ----
+$(TARGET): $(GPU_OBJS) $(CPU_OBJS)
+	$(GPUCC) -o $@ $^
+
+$(TEST_TARGET): $(TEST_OBJS) $(CPU_OBJS)
+	$(CXX) $(CXXFLAGS) $^ -o $@ $(GTEST_LIBS)
+
+# ---- compile ----
+$(CPU_BUILD)/%.o: $(SRC_DIR)/%.cpp | $(CPU_BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+$(CPU_BUILD)/%.o: $(TEST_DIR)/%.cpp | $(CPU_BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+$(GPU_BUILD)/%.o: $(SRC_DIR)/%.cu | check-backend $(GPU_BUILD)
+	$(GPUCC) $(CPPFLAGS) $(GPUCCFLAGS) $(GPU_FLAGS) -c $< -o $@
+
+$(CPU_BUILD) $(GPU_BUILD):
+	mkdir -p $@
+
+# Rebuild objects when an included header changes
+-include $(CPU_OBJS:.o=.d) $(TEST_OBJS:.o=.d)
 
 # =======================================
 # CLEAN
@@ -59,4 +108,4 @@ $(TEST_TARGET): $(TEST_SRCS) | $(BUILD_DIR)
 clean:
 	rm -rf $(BUILD_DIR) $(TARGET)
 
-.PHONY: all clean test
+.PHONY: all test app info check-backend clean

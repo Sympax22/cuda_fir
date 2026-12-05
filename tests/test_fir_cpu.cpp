@@ -1,10 +1,7 @@
 #include <gtest/gtest.h>
 #include <algorithm>
 
-extern "C" 
-{
-    #include "fir.h"
-}
+#include "fir.hpp"
 
 TEST(fir_cpu, ImpulseResponse)
 {
