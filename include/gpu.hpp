@@ -1,7 +1,6 @@
 // include/gpu.hpp
 #pragma once
 
-#include <cstdio>   // std::fprintf
 #include <cstdlib>  // std::exit, EXIT_FAILURE
 
 #if defined(USE_HIP)
