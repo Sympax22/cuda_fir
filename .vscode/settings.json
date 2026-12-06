@@ -1,5 +1,28 @@
 {
     "[makefile]": {
         "editor.insertSpaces": false
-    }
+    },
+    "cSpell.words": [
+        "constexpr",
+        "cstddef",
+        "cubin",
+        "cuda",
+        "DBUILD",
+        "fatbin",
+        "GPUCC",
+        "GPUCCFLAGS",
+        "hipcc",
+        "ldconfig",
+        "lgtest",
+        "libgtest",
+        "Malloc",
+        "Memcpy",
+        "nullptr",
+        "nvcc",
+        "pacman",
+        "pthread",
+        "rocm",
+        "Wextra",
+        "Wpedantic"
+    ]
 }

@@ -5,7 +5,6 @@
 *.cubin
 *.fatbin
 *.o
-find_max_n
-cuda_fir
+compile_commands.json
 build/
 logs/
