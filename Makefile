@@ -13,7 +13,7 @@ ifeq ($(origin BACKEND), undefined)
 endif
 
 ifeq ($(BACKEND),rocm)
-    GCC     := hipcc
+    GPUCC     := hipcc
     GPU_ARCH  ?= gfx1101
     GPU_FLAGS := -x hip --offload-arch=$(GPU_ARCH) -DUSE_HIP
 else ifeq ($(BACKEND),cuda)
@@ -40,6 +40,7 @@ INC_DIR   := include
 TEST_DIR  := tests
 BUILD_DIR := build
 CPU_BUILD := $(BUILD_DIR)/cpu
+GPU_SRC_DIR := $(SRC_DIR)/gpu
 GPU_BUILD := $(BUILD_DIR)/$(BACKEND)
 
 CPPFLAGS  := -I$(INC_DIR)
@@ -48,14 +49,18 @@ TARGET      := cuda_fir
 TEST_TARGET := $(CPU_BUILD)/test_fir_cpu
 
 CPU_SRCS  := $(SRC_DIR)/fir_cpu.cpp
-GPU_SRCS  := $(SRC_DIR)/main.cu \
-             $(SRC_DIR)/fir_naive.cu \
-             $(SRC_DIR)/fir_shared.cu
+GPU_SRCS  := $(GPU_SRC_DIR)/fir_naive.cu \
+             $(GPU_SRC_DIR)/fir_shared.cu
+MAIN_SRC  := $(GPU_SRC_DIR)/main.cu
 TEST_SRCS := $(TEST_DIR)/test_fir_cpu.cpp
 
 CPU_OBJS  := $(CPU_SRCS:$(SRC_DIR)/%.cpp=$(CPU_BUILD)/%.o)
-GPU_OBJS  := $(GPU_SRCS:$(SRC_DIR)/%.cu=$(GPU_BUILD)/%.o)
+GPU_OBJS  := $(GPU_SRCS:$(GPU_SRC_DIR)/%.cu=$(GPU_BUILD)/%.o)
+MAIN_OBJ  := $(MAIN_SRC:$(GPU_SRC_DIR)/%.cu=$(GPU_BUILD)/%.o)
 TEST_OBJS := $(TEST_SRCS:$(TEST_DIR)/%.cpp=$(CPU_BUILD)/%.o)
+
+GPU_TEST_TARGET := $(GPU_BUILD)/test_fir_naive
+GPU_TEST_OBJS   := $(CPU_BUILD)/test_fir_naive.o
 
 # =======================================
 # TARGETS
@@ -66,6 +71,9 @@ all: $(TEST_TARGET)
 
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
+
+test-gpu: $(GPU_TEST_TARGET)
+	    ./$(GPU_TEST_TARGET)
 
 app: check-backend $(TARGET)
 
@@ -80,11 +88,14 @@ ifeq ($(BACKEND),)
 endif
 
 # ---- link ----
-$(TARGET): $(GPU_OBJS) $(CPU_OBJS)
+$(TARGET): $(MAIN_OBJ) $(GPU_OBJS) $(CPU_OBJS)
 	$(GPUCC) -o $@ $^
 
 $(TEST_TARGET): $(TEST_OBJS) $(CPU_OBJS)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(GTEST_LIBS)
+
+$(GPU_TEST_TARGET): $(GPU_TEST_OBJS) $(GPU_OBJS) $(CPU_OBJS)
+	$(GPUCC) $^ -o $@ $(GTEST_LIBS)   
 
 # ---- compile ----
 $(CPU_BUILD)/%.o: $(SRC_DIR)/%.cpp | $(CPU_BUILD)
@@ -93,14 +104,14 @@ $(CPU_BUILD)/%.o: $(SRC_DIR)/%.cpp | $(CPU_BUILD)
 $(CPU_BUILD)/%.o: $(TEST_DIR)/%.cpp | $(CPU_BUILD)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
-$(GPU_BUILD)/%.o: $(SRC_DIR)/%.cu | check-backend $(GPU_BUILD)
+$(GPU_BUILD)/%.o: $(GPU_SRC_DIR)/%.cu | check-backend $(GPU_BUILD)
 	$(GPUCC) $(CPPFLAGS) $(GPUCCFLAGS) $(GPU_FLAGS) -c $< -o $@
 
 $(CPU_BUILD) $(GPU_BUILD):
 	mkdir -p $@
 
 # Rebuild objects when an included header changes
--include $(CPU_OBJS:.o=.d) $(TEST_OBJS:.o=.d)
+-include $(CPU_OBJS:.o=.d) $(TEST_OBJS:.o=.d) $(GPU_TEST_OBJS:.o=.d)
 
 # =======================================
 # CLEAN

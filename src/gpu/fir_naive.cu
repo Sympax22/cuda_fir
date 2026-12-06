@@ -28,7 +28,7 @@ void fir_naive(const float* x, std::size_t N,
     {
         return;
     }
-    
+
     // Allocate memory on the GPU.
     float* d_x { nullptr };
     float* d_h { nullptr };
@@ -43,7 +43,7 @@ void fir_naive(const float* x, std::size_t N,
 
     // Apply kernel function.
     constexpr unsigned int kThreadsPerBlock{256};
-    const unsigned int numBlocks { static_cast<unsigned_int>( (N + kThreadsPerBlock - 1) / kThreadsPerBlock ) }; 
+    const unsigned int numBlocks { static_cast<unsigned int>( (N + kThreadsPerBlock - 1) / kThreadsPerBlock ) }; 
     fir_naive_kernel<<<numBlocks, kThreadsPerBlock>>>(d_x, N, d_h, M, d_y);
 
     // Check for errors.
