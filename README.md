@@ -75,7 +75,7 @@ make app BACKEND=rocm GPU_ARCH=gfx1100
 | Stage | Implementation            | Status      |
 |-------|---------------------------|-------------|
 | 1     | CPU direct O(N·M)         | ✅ Complete |
-| 2     | GPU naive kernel          | 🔲 Planned  |
+| 2     | GPU naive kernel          | ✅ Complete |
 | 3     | GPU shared memory         | 🔲 Planned  |
 | 4     | cuFFT / hipFFT O(N log N) | 🔲 Planned  |
 
