@@ -108,18 +108,18 @@ make test-gpu
 [----------] Global test environment set-up.
 [----------] 5 tests from fir_naive
 [ RUN      ] fir_naive.ImpulseResponse
-[       OK ] fir_naive.ImpulseResponse (182 ms)
+[       OK ] fir_naive.ImpulseResponse
 [ RUN      ] fir_naive.AllOnes
-[       OK ] fir_naive.AllOnes (0 ms)
+[       OK ] fir_naive.AllOnes
 [ RUN      ] fir_naive.ZeroInput
-[       OK ] fir_naive.ZeroInput (0 ms)
+[       OK ] fir_naive.ZeroInput
 [ RUN      ] fir_naive.SingleTap
-[       OK ] fir_naive.SingleTap (0 ms)
+[       OK ] fir_naive.SingleTap
 [ RUN      ] fir_naive.MatchesCpu
-[       OK ] fir_naive.MatchesCpu (216 ms)
-[----------] 5 tests from fir_naive (399 ms total)
+[       OK ] fir_naive.MatchesCpu
+[----------] 5 tests from fir_naive
 
 [----------] Global test environment tear-down
-[==========] 5 tests from 1 test suite ran. (399 ms total)
+[==========] 5 tests from 1 test suite ran.
 [  PASSED  ] 5 tests.
 ```
