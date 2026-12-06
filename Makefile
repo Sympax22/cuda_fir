@@ -13,7 +13,7 @@ ifeq ($(origin BACKEND), undefined)
 endif
 
 ifeq ($(BACKEND),rocm)
-    GPUCC     := hipcc
+    GCC     := hipcc
     GPU_ARCH  ?= gfx1101
     GPU_FLAGS := -x hip --offload-arch=$(GPU_ARCH) -DUSE_HIP
 else ifeq ($(BACKEND),cuda)
