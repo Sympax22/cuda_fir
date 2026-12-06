@@ -95,3 +95,31 @@ make test
 [ RUN      ] fir_cpu.SingleTap
 [  PASSED  ] 4 tests.
 ```
+
+
+The GPU implementation is validated with Google Test:
+
+```bash
+make test-gpu
+```
+
+```bash
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 5 tests from fir_naive
+[ RUN      ] fir_naive.ImpulseResponse
+[       OK ] fir_naive.ImpulseResponse (182 ms)
+[ RUN      ] fir_naive.AllOnes
+[       OK ] fir_naive.AllOnes (0 ms)
+[ RUN      ] fir_naive.ZeroInput
+[       OK ] fir_naive.ZeroInput (0 ms)
+[ RUN      ] fir_naive.SingleTap
+[       OK ] fir_naive.SingleTap (0 ms)
+[ RUN      ] fir_naive.MatchesCpu
+[       OK ] fir_naive.MatchesCpu (216 ms)
+[----------] 5 tests from fir_naive (399 ms total)
+
+[----------] Global test environment tear-down
+[==========] 5 tests from 1 test suite ran. (399 ms total)
+[  PASSED  ] 5 tests.
+```
