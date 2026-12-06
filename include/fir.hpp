@@ -14,8 +14,10 @@
  * @param[in]  M  Number of filter taps
  * @param[out] y  Output signal, length N
  */
-void fir_cpu(const float* x,
-             std::size_t N,
-             const float* h,
-             std::size_t M,
+void fir_cpu(const float* x, std::size_t N,
+             const float* h, std::size_t M,
              float* y);
+
+void fir_naive(const float* x, std::size_t N, 
+               const float* h, std::size_t M, 
+               float* y);

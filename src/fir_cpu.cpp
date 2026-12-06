@@ -1,9 +1,7 @@
 #include "fir.hpp"
 
-void fir_cpu(const float* x,
-             const std::size_t N,
-             const float* h,
-             const std::size_t M,
+void fir_cpu(const float* x, const std::size_t N,
+             const float* h, const std::size_t M,
              float* y)
 {
     for(std::size_t n = 0; n < N; n++)
