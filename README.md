@@ -18,7 +18,8 @@ Install the CPU-side dependencies:
 ```bash
 # Ubuntu/Debian
 sudo apt install g++ libgtest-dev
-
+```
+```bash
 # Arch
 sudo pacman -S gcc gtest
 ```
