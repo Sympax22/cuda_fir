@@ -98,7 +98,6 @@ make test
 [  PASSED  ] 4 tests.
 ```
 
-
 The GPU implementation is validated with Google Test:
 
 ```bash
