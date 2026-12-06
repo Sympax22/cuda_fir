@@ -33,8 +33,8 @@ sudo make install
 sudo ldconfig
 ```
 
-CUDA Toolkit: <https://developer.nvidia.com/cuda/toolkit>
-ROCm Toolkit: <https://rocm.docs.amd.com/en/latest/index.html>
+* CUDA Toolkit: <https://developer.nvidia.com/cuda/toolkit>
+* ROCm Toolkit: <https://rocm.docs.amd.com/en/latest/index.html>
 
 ## Project structure
 
