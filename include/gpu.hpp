@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstdlib>  // std::exit, EXIT_FAILURE
+#include <cstdio>   // std::fprintf, stderr
 
 #if defined(USE_HIP)
     #include <hip/hip_runtime.h>
