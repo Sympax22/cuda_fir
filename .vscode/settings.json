@@ -15,6 +15,7 @@
         "ldconfig",
         "lgtest",
         "libgtest",
+        "lpthread",
         "Malloc",
         "Memcpy",
         "nullptr",

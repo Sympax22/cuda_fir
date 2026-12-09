@@ -30,7 +30,7 @@ endif
 CXX        := g++
 CXXFLAGS   := -std=c++20 -O2 -Wall -Wextra
 GPUCCFLAGS := -std=c++20 -O2
-GTEST_LIBS := -lgtest -lgtest_main -pthread
+GTEST_LIBS := -lgtest -lgtest_main -lpthread
 
 # =======================================
 # PATHS
