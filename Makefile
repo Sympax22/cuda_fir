@@ -14,11 +14,11 @@ endif
 
 ifeq ($(BACKEND),rocm)
     GPUCC     := hipcc
-    GPU_ARCH  ?= gfx1101
+    GPU_ARCH  ?= native
     GPU_FLAGS := -x hip --offload-arch=$(GPU_ARCH) -DUSE_HIP
 else ifeq ($(BACKEND),cuda)
     GPUCC     := nvcc
-    GPU_ARCH  ?= sm_50
+    GPU_ARCH  ?= native
     GPU_FLAGS := -arch=$(GPU_ARCH) -DUSE_CUDA
 else ifneq ($(BACKEND),)
     $(error Unknown BACKEND '$(BACKEND)'. Use rocm or cuda)
